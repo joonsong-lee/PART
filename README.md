@@ -5,8 +5,6 @@ The trainers do **not** build the partner population. Before training you prepar
 1. a **population** of frozen partner policies, and
 2. a **goals file** with two return values per partner, in `goals/`.
 
-## Install
-
 
 ## 1. Population
 
