@@ -1,0 +1,59 @@
+# Overcooked (JaxMARL), layout cramped_room. Read by `python train_overcooked.py --layout cramped_room`.
+
+env:
+  layout: cramped_room
+  max_episode_length: 400
+
+model:                                   # the ego
+  cnn_layers: [[32, 3], [32, 3], [16, 3]]
+  lstm_dim: 256
+  use_gru: true
+  use_pre_rnn_proj: true
+  use_deep_heads: true
+  use_layernorm: false
+
+pool:                                    # the frozen partner population (you provide it, see README)
+  dir: populations/cramped_room
+  levels: [best_model, mid_level, initial]
+  goals: goals/cramped_room.json
+  model:                                 # architecture of the partner checkpoints
+    cnn_layers: [[32, 3], [32, 3], [16, 3]]
+    lstm_dim: 128
+    use_rnn: false
+    use_gru: false
+    use_pre_rnn_proj: true
+    use_deep_heads: true
+    use_layernorm: false
+
+ppo:
+  clip: 0.2
+  num_minibatch: 4
+  num_epochs: 4
+  gamma: 0.985
+  lambda_: 0.95
+  value_coef: 0.5
+  learning_rate: 1.0e-4
+  weight_decay: 0.0
+  b1: 0.9
+  b2: 0.999
+  eps: 1.0e-6
+  max_grad_norm: 1.0
+
+maxent:
+  target_cap: 0.8                        # largest entropy target, as a fraction of ln(number of actions)
+  ema_decay: 0.95                        # smoothing of the per-partner return estimate
+  alpha_init: 0.01
+  alpha_lr: 0.03
+  alpha_min: 1.0e-6
+  alpha_max: 10.0
+
+train:
+  num_iterations: 3000                   # one iteration = batch_size episodes + one PPO update
+  reward_shaping_iters: 1875             # shaped reward annealed 1 -> 0 over this many iterations (0.625 x num_iterations)
+  batch_size: 512                        # parallel environments, one partner each
+  window: 100                            # iterations per compiled block; metrics are logged once per block
+  save_interval: 500                     # snapshot for --resume (a multiple of window)
+  keep_snapshots: 2
+
+logging:
+  wandb_project: null                    # null = off; <out_dir>/metrics.jsonl is always written

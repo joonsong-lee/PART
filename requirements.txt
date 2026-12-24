@@ -1,0 +1,12 @@
+# Python 3.10. `jax[cuda12]` is the GPU build; for CPU only use `jax==0.6.2`.
+jax[cuda12]==0.6.2
+flax==0.10.4
+optax==0.2.5
+orbax-checkpoint==0.11.5
+distrax==0.1.5
+chex==0.1.90
+jaxmarl==0.1.0
+numpy==1.26.4
+omegaconf==2.3.0
+tqdm==4.67.3
+wandb==0.25.0          # optional: only used when logging.wandb_project is set

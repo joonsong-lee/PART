@@ -1,0 +1,46 @@
+# Hanabi (JaxMARL, 2 players). `python train_hanabi.py` reads this file.
+
+model:                                   # the ego: Dense(width) -> Dense(lstm_dim) + LayerNorm -> GRU(lstm_dim)
+  width: 512
+  lstm_dim: 256
+  pre_rnn_proj: true
+
+pool:                                    # the frozen partner population (you provide it, see README)
+  dir: populations/hanabi
+  levels: [best_model, mid_level, initial]
+  goals: goals/hanabi.json
+  model: {width: 512}                    # partner checkpoints: feed-forward Dense(width) trunk
+
+ppo:
+  learning_rate: 5.0e-4
+  eps: 1.0e-5
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_eps: 0.2
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  update_epochs: 4
+  num_minibatches: 4
+
+maxent:
+  target_cap: 0.8                        # largest entropy target, relative to ln(number of legal actions)
+  ema_decay: 0.95                        # smoothing of the per-partner return estimate
+  alpha_init: 0.01
+  alpha_lr: 0.03
+  alpha_min: 0.01
+  alpha_max: 0.5
+  j_ref: 0.0                             # J_ref for partners whose goals entry has none
+  zero_target_levels: [initial]          # levels trained with entropy target 0 and the fixed alpha below
+  zero_target_alpha: 0.01
+  collapse_levels: [initial]             # levels whose partners share one slot of the critic's one-hot
+
+train:
+  num_iterations: 80000                  # one iteration = batch_size x num_steps environment steps + one PPO update
+  batch_size: 1024                       # parallel environments, one partner each
+  num_steps: 128
+  log_interval: 100                      # iterations per compiled block; metrics are logged once per block
+  save_interval: 1000
+  keep_snapshots: 3
+
+logging:
+  wandb_project: null                    # null = off; <out_dir>/metrics.jsonl is always written
